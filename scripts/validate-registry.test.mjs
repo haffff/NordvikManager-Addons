@@ -3,7 +3,7 @@
 // links that are real release assets).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadSchemas, validateRegistry, checkReleaseInfo, checkReadme, fetchWithRetry } from "./validate-registry.mjs";
+import { loadSchemas, validateRegistry, checkReleaseInfo, checkReadme, fetchWithRetry, replacedStepWarnings } from "./validate-registry.mjs";
 
 const schemas = loadSchemas();
 
@@ -200,4 +200,20 @@ test("waits longer before each new attempt", async () => {
   await fetchWithRetry("https://x/a.zip", { fetchImpl, sleep: async (ms) => waits.push(ms) });
   assert.equal(waits.length, 2);
   assert.ok(waits[0] > 0 && waits[1] > waits[0]);
+});
+
+test("warns about replaced step types in a release's actions, inside blocks and in text content too", () => {
+  const entry = { key: "someaddon" };
+  const actions = [
+    { file: "Actions/show.json", action: { content: [{ Type: "If", Data: { Then: [{ Type: "ChangeMap", Data: {} }] } }] } },
+    { file: "Actions/text.json", action: { content: JSON.stringify([{ Type: "ChangeMap", Data: {} }, { Type: "ChangeMap", Data: {} }]) } },
+    { file: "Actions/new.json", action: { content: [{ Type: "Map", Data: { Operation: "Show" } }] } },
+    { file: "Actions/odd.json", action: { content: "not json" } },
+  ];
+
+  const warnings = replacedStepWarnings(entry, actions);
+
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /\[someaddon\] Actions\/show\.json uses ChangeMap.*Map with Operation "Show"/);
+  assert.match(warnings[1], /Actions\/text\.json/);
 });
