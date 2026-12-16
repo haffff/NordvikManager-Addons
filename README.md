@@ -53,6 +53,7 @@ It must be a `.md` file on `raw.githubusercontent.com`. Relative links and image
   - release links that are real release assets (`…/releases/download/<tag>/<file>.zip`, never a zipball or `/archive/` link);
   - each release zip's `info.json` matching its entry: key, version and dependencies;
   - each `readme` answering, at most 512 KB.
+  - and it warns (without failing) when a release's actions use a step type that was replaced by another, e.g. `ChangeMap` (now `Map` with `Operation` `Show`). Those still run; the list is `REPLACED_STEPS`, kept in step with the backend's `StepAliases`.
 - **Sync addon releases** runs daily at 06:00 UTC, and on demand.
   - It reads the published releases of every addon repository in the registry, and keeps the newest version per addon key (read from the `info.json` inside each zip).
   - It opens or updates one pull request, `registry-sync`, that moves entries to their newest version, link and dependencies. A `readme` pinned to the old release's tag moves to the new tag.
