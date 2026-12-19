@@ -1,14 +1,15 @@
 // Checks addons.json before it reaches any backend:
 //   node scripts/validate-registry.mjs           schemas + registry rules
 //   node scripts/validate-registry.mjs --fetch   also downloads every release and checks
-//                                                its info.json key and version, and each readme
+//                                                its info.json key and version, and each readme,
+//                                                and warns about replaced step types in its actions
 // The schemas are read from this checkout (not their raw.githubusercontent URLs), so a
 // pull request that changes a schema is checked against its own version.
 import Ajv from "ajv";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readAddonInfo } from "./zip.mjs";
+import { readAddonInfo, readAddonActions } from "./zip.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
@@ -103,6 +104,37 @@ export function validateRegistry(registry, schemas) {
   return errors;
 }
 
+// Step types folded into another step (the backend's StepAliases): they still run, as the new
+// step, so they are warnings, not errors. Add a line when the backend adds an alias.
+export const REPLACED_STEPS = {
+  ChangeMap: 'Map with Operation "Show"',
+};
+
+const isStepList = (v) => Array.isArray(v) && v.every((s) => s && typeof s === "object" && typeof s.Type === "string");
+
+/** Warnings for the replaced step types an addon's actions ([{ file, action }]) use, inside If / ForEach blocks too. */
+export function replacedStepWarnings(entry, actions) {
+  const warnings = [];
+  for (const { file, action } of actions) {
+    let content = action?.content;
+    if (typeof content === "string") {
+      try { content = JSON.parse(content); } catch { continue; }
+    }
+    const used = new Set();
+    const visit = (steps) => {
+      for (const step of steps) {
+        if (Object.hasOwn(REPLACED_STEPS, step.Type)) used.add(step.Type);
+        for (const value of Object.values(step.Data ?? {})) if (isStepList(value)) visit(value);
+      }
+    };
+    if (isStepList(content)) visit(content);
+    for (const type of used) {
+      warnings.push(`[${entry.key}] ${file} uses ${type}, which still runs but is replaced by ${REPLACED_STEPS[type]}: use that in the next release`);
+    }
+  }
+  return warnings;
+}
+
 export const MAX_README_BYTES = 512 * 1024;
 
 const RETRY_DELAYS_MS = [2000, 5000];
@@ -161,25 +193,30 @@ export function checkReleaseInfo(entry, info) {
   return errors;
 }
 
-async function fetchReleaseErrors(entry) {
+async function fetchReleaseProblems(entry) {
   try {
     const response = await fetchWithRetry(entry.releaseUrl);
-    if (!response.ok) return [`[${entry.key}] releaseUrl answers ${response.status}`];
-    return checkReleaseInfo(entry, readAddonInfo(Buffer.from(await response.arrayBuffer())));
+    if (!response.ok) return { errors: [`[${entry.key}] releaseUrl answers ${response.status}`], warnings: [] };
+    const zip = Buffer.from(await response.arrayBuffer());
+    return { errors: checkReleaseInfo(entry, readAddonInfo(zip)), warnings: replacedStepWarnings(entry, readAddonActions(zip)) };
   } catch (error) {
-    return [`[${entry.key}] could not read the release: ${error.message}`];
+    return { errors: [`[${entry.key}] could not read the release: ${error.message}`], warnings: [] };
   }
 }
 
 async function main() {
   const registry = readJson(path.join(root, "addons.json"));
   const errors = validateRegistry(registry, loadSchemas());
+  const warnings = [];
   if (process.argv.includes("--fetch") && errors.length === 0) {
     for (const entry of registry.repository) {
-      errors.push(...(await fetchReleaseErrors(entry)));
+      const release = await fetchReleaseProblems(entry);
+      errors.push(...release.errors);
+      warnings.push(...release.warnings);
       if (entry.readme) errors.push(...(await fetchReadmeErrors(entry)));
     }
   }
+  for (const warning of warnings) console.warn(`::warning file=addons.json::${warning}`);
   if (errors.length) {
     for (const error of errors) console.error(`::error file=addons.json::${error}`);
     console.error(`${errors.length} problem(s) in addons.json`);

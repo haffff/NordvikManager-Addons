@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateRawSync } from "node:zlib";
-import { readZipEntry, readAddonInfo } from "./zip.mjs";
+import { readZipEntry, readAddonInfo, readAddonActions } from "./zip.mjs";
 
 // A minimal zip: each file stored or deflated, a central directory and its end record.
 function makeZip(files) {
@@ -53,4 +53,14 @@ test("reads stored and deflated entries by name", () => {
 test("an addon zip without info.json gives null; a non-zip throws", () => {
   assert.equal(readAddonInfo(makeZip([{ name: "a.txt", text: "a" }])), null);
   assert.throws(() => readZipEntry(Buffer.from("not a zip at all, definitely not"), "info.json"), /not a zip/);
+});
+
+test("reads an addon's action files, skipping ones that aren't JSON", () => {
+  const zip = makeZip([
+    { name: "Actions/go.json", text: '{"name":"go","content":[]}', deflate: true },
+    { name: "Actions/broken.json", text: "{ not json" },
+    { name: "Actions/nested/skip.json", text: "{}" },
+    { name: "info.json", text: "{}" },
+  ]);
+  assert.deepEqual(readAddonActions(zip), [{ file: "Actions/go.json", action: { name: "go", content: [] } }]);
 });
