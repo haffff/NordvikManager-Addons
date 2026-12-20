@@ -138,7 +138,7 @@ One stylesheet resource plus an install action (hook 1) that adds its id to the 
 2. `pnpm install` in the root; then `pnpm install` and `pnpm dev` in `card_sources/<card>/`: the card runs with `ApiMock.js` in a normal browser tab.
 3. `pnpm test` in the root (the mock's tests; add your own for logic).
 4. `pnpm run pack` → `packed.zip`.
-5. In the game: *Addons → Addons → Install*, pick `packed.zip`. To install a new build of the same version, uninstall first (*Installed* tab).
+5. In the game: *Addons → Addons → Install*, pick `packed.zip`. A new build replaces the installed one (before 0.0.5: uninstall first, *Installed* tab).
 6. Check the browser console: a blocked request names the host or the rule (Content-Security-Policy).
 7. Release: raise `version`, merge, run the repository's **Release** workflow. The first release is added to the registry by a pull request to https://github.com/haffff/NordvikManager-Addons (`addons.json`); later releases are picked up automatically. Docs: https://nordvikmanager.pl/addon-guide/cards/packaging
 
