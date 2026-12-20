@@ -117,3 +117,14 @@ test("a newer release brings its network along; one without it leaves the regist
   const declared = { repository: [{ key: "a", version: "0.0.1", releaseUrl: "old", dependencies: [], network: {} }] };
   assert.equal("network" in applyUpdates(declared, without).registry.repository[0], false);
 });
+
+test("a newer release brings its minimum app version along; one without it clears the registry's", async () => {
+  const releases = [{ tag_name: "v0.0.2", assets: [{ name: "a.zip", browser_download_url: "https://x/a.zip" }] }];
+  const registry = { repository: [{ key: "a", version: "0.0.1", releaseUrl: "old", dependencies: [] }] };
+  const withMin = await newestReleases(releases, async () => ({ key: "a", version: "0.0.2", minAppVersion: "0.0.5" }));
+  assert.equal(applyUpdates(registry, withMin).registry.repository[0].minAppVersion, "0.0.5");
+
+  const without = await newestReleases(releases, async () => ({ key: "a", version: "0.0.2" }));
+  const old = { repository: [{ ...registry.repository[0], minAppVersion: "0.0.5" }] };
+  assert.equal("minAppVersion" in applyUpdates(old, without).registry.repository[0], false);
+});

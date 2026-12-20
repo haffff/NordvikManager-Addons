@@ -37,6 +37,7 @@ Kinds of addons: **cards** (templates/views + actions), **actions only** (automa
   - Actions: `.../schemas/action.json`
   - Token files: `.../schemas/token.json`
   The schemas reject unknown fields. Fix the field; don't remove `$schema`.
+- **`minAppVersion`** in `info.json` (optional): the lowest NordvikManager version the addon works on, e.g. `"0.0.5"`. Set it when the addon uses something new in that version; an older server refuses to install it (servers before 0.0.5 ignore it).
 - **`network`** in `info.json`: where the addon's code connects outside NordvikManager. `{}` = nowhere; `"hosts": ["https://api.example.com"]` = fixed origins (scheme, host, optional port; no path, no wildcard); `"userHosts": "Your Trilium server's address"` = it also connects to an address the user enters. The GM sees it before installing; a card can only reach declared hosts the GM allows, and an action's Send Request / Download Resource only declared hosts (any public host with `userHosts`). The release workflow fails when it's missing or an action's literal address isn't listed.
 - **Property values are strings.** In JSON write `"value": "10"`, never `10`. A number fails the install.
 - Enums are numbers: permissions are flags (`None=0, Read=1, Execute=2, Control=4, Edit=8, Remove=16, All=31`), hooks are numbers (section 5).
