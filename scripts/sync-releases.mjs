@@ -3,7 +3,7 @@
 // For every repository in the registry, reads the published releases (no drafts, no
 // pre-releases), opens each .zip asset's info.json and keeps the newest version per addon
 // key. An entry whose release is newer gets that version, the asset's link and its
-// dependencies and network; every other field stays as the registry has it. Releases of keys the registry doesn't have
+// dependencies, network and minAppVersion; every other field stays as the registry has it. Releases of keys the registry doesn't have
 // are only reported: a new addon is added by hand.
 // --summary writes the pull request body (markdown); the workflow opens or updates the PR.
 import { execFileSync } from "node:child_process";
@@ -40,7 +40,7 @@ export async function newestReleases(releases, readInfo) {
       if (!info?.key || !info?.version) continue;
       const current = newest.get(info.key);
       if (!current || compareVersions(info.version, current.version) > 0) {
-        newest.set(info.key, { version: info.version, releaseUrl: asset.browser_download_url, dependencies: info.dependencies ?? [], network: info.network ?? null });
+        newest.set(info.key, { version: info.version, releaseUrl: asset.browser_download_url, dependencies: info.dependencies ?? [], network: info.network ?? null, minAppVersion: info.minAppVersion ?? null });
       }
     }
   }
@@ -81,6 +81,9 @@ export function applyUpdates(registry, newest) {
       if (release.network === null) delete entry.network;
       else entry.network = release.network;
     }
+    // The lowest app version it works on, if it has one.
+    if (release.minAppVersion) entry.minAppVersion = release.minAppVersion;
+    else if (release.minAppVersion === null) delete entry.minAppVersion;
   }
   const unknown = [...newest].filter(([key]) => !known.has(key)).map(([key, release]) => ({ key, ...release }));
   return { registry: updated, changes, unknown };

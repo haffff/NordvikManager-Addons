@@ -22,7 +22,7 @@ pnpm test                         # ApiMock tests (add your own)
 pnpm run pack                     # builds every card in card_sources/ and writes packed.zip
 ```
 
-Install `packed.zip` in a game: *Addons → Addons → Install*. To install a new build of the same version, uninstall it first (*Installed* tab).
+Install `packed.zip` in a game: *Addons → Addons → Install*. A new build replaces the installed one (before 0.0.5: uninstall first, *Installed* tab).
 
 ## Layout
 

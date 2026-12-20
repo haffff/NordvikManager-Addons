@@ -25,6 +25,11 @@
             "type": "string",
             "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
         },
+        "minAppVersion": {
+            "type": "string",
+            "description": "Optional. The lowest NordvikManager version this addon works on, e.g. '0.0.5'. An older server refuses to install it and says which version it needs (servers before 0.0.5 ignore this).",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
         "description": {
             "type": "string"
         },

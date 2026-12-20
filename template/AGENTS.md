@@ -37,6 +37,7 @@ Kinds of addons: **cards** (templates/views + actions), **actions only** (automa
   - Actions: `.../schemas/action.json`
   - Token files: `.../schemas/token.json`
   The schemas reject unknown fields. Fix the field; don't remove `$schema`.
+- **`minAppVersion`** in `info.json` (optional): the lowest NordvikManager version the addon works on, e.g. `"0.0.5"`. Set it when the addon uses something new in that version; an older server refuses to install it (servers before 0.0.5 ignore it).
 - **`network`** in `info.json`: where the addon's code connects outside NordvikManager. `{}` = nowhere; `"hosts": ["https://api.example.com"]` = fixed origins (scheme, host, optional port; no path, no wildcard); `"userHosts": "Your Trilium server's address"` = it also connects to an address the user enters. The GM sees it before installing; a card can only reach declared hosts the GM allows, and an action's Send Request / Download Resource only declared hosts (any public host with `userHosts`). The release workflow fails when it's missing or an action's literal address isn't listed.
 - **Property values are strings.** In JSON write `"value": "10"`, never `10`. A number fails the install.
 - Enums are numbers: permissions are flags (`None=0, Read=1, Execute=2, Control=4, Edit=8, Remove=16, All=31`), hooks are numbers (section 5).
@@ -137,7 +138,7 @@ One stylesheet resource plus an install action (hook 1) that adds its id to the 
 2. `pnpm install` in the root; then `pnpm install` and `pnpm dev` in `card_sources/<card>/`: the card runs with `ApiMock.js` in a normal browser tab.
 3. `pnpm test` in the root (the mock's tests; add your own for logic).
 4. `pnpm run pack` → `packed.zip`.
-5. In the game: *Addons → Addons → Install*, pick `packed.zip`. To install a new build of the same version, uninstall first (*Installed* tab).
+5. In the game: *Addons → Addons → Install*, pick `packed.zip`. A new build replaces the installed one (before 0.0.5: uninstall first, *Installed* tab).
 6. Check the browser console: a blocked request names the host or the rule (Content-Security-Policy).
 7. Release: raise `version`, merge, run the repository's **Release** workflow. The first release is added to the registry by a pull request to https://github.com/haffff/NordvikManager-Addons (`addons.json`); later releases are picked up automatically. Docs: https://nordvikmanager.pl/addon-guide/cards/packaging
 

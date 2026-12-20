@@ -264,3 +264,11 @@ test("token schema: a part can fit the token (a ring around it)", () => {
   assert.deepEqual(errors(validateToken, ring(true)), []);
   assert.notDeepEqual(errors(validateToken, ring("yes")), []);
 });
+
+test("addon schema: minAppVersion is a plain x.y.z version", () => {
+  const base = { key: "myaddon", name: "My Addon", version: "0.0.1" };
+  assert.deepEqual(errors(validateInfo, { ...base, minAppVersion: "0.0.5" }), []);
+  for (const minAppVersion of ["0.0.5-dev", "v0.0.5", "5", 5]) {
+    assert.notDeepEqual(errors(validateInfo, { ...base, minAppVersion }), [], String(minAppVersion));
+  }
+});
