@@ -108,6 +108,27 @@ export function validateRegistry(registry, schemas) {
 // step, so they are warnings, not errors. Add a line when the backend adds an alias.
 export const REPLACED_STEPS = {
   ChangeMap: 'Map with Operation "Show"',
+  AddElement: 'Element with Operation "Add"',
+  UpdateElement: 'Element with Operation "Update" (its Angle is Rotation)',
+  MoveElement: 'Element with Operation "Move"',
+  DeleteElement: 'Element with Operation "Delete"',
+  CreateCard: 'Card with Operation "Create"',
+  DeleteCard: 'Card with Operation "Delete"',
+  AddToTurnOrder: 'TurnOrder with Operation "Add"',
+  RemoveFromTurnOrder: 'TurnOrder with Operation "Remove"',
+  SetInitiative: 'TurnOrder with Operation "Initiative"',
+  NextTurn: 'TurnOrder with Operation "Next"',
+  PreviousTurn: 'TurnOrder with Operation "Previous"',
+  SortTurnOrder: 'TurnOrder with Operation "Sort"',
+  ResetTurnOrder: 'TurnOrder with Operation "Reset"',
+  GetTurnOrder: 'TurnOrder with Operation "Get" (its Output is Result)',
+  PlayPlaylist: 'Playlist with Operation "Play"',
+  PausePlaylist: 'Playlist with Operation "Pause"',
+  StopPlaylist: 'Playlist with Operation "Stop"',
+  SetResource: 'Material with Operation "Save"',
+  UpdateResource: 'Material with Operation "Update"',
+  ReadResource: 'Material with Operation "Read"',
+  DeleteResource: 'Material with Operation "Delete"',
 };
 
 const isStepList = (v) => Array.isArray(v) && v.every((s) => s && typeof s === "object" && typeof s.Type === "string");

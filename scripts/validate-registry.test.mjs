@@ -217,3 +217,13 @@ test("warns about replaced step types in a release's actions, inside blocks and 
   assert.match(warnings[0], /\[someaddon\] Actions\/show\.json uses ChangeMap.*Map with Operation "Show"/);
   assert.match(warnings[1], /Actions\/text\.json/);
 });
+
+test("warns about every step type folded into a step with an Operation", () => {
+  const warnings = replacedStepWarnings({ key: "someaddon" }, [
+    { file: "Actions/fight.json", action: { content: [{ Type: "NextTurn", Data: {} }, { Type: "UpdateElement", Data: {} }, { Type: "SetResource", Data: {} }] } },
+  ]);
+
+  assert.equal(warnings.length, 3);
+  assert.match(warnings.join("\n"), /NextTurn.*TurnOrder with Operation "Next"/);
+  assert.match(warnings.join("\n"), /UpdateElement.*Rotation/);
+});
