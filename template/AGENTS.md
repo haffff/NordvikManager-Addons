@@ -1,10 +1,10 @@
-<!-- Source: https://nordvikmanager.pl/ai/AGENTS.md. Refresh this file from there when the platform changes. -->
+<!-- Source: https://nordvikmanager.xyz/ai/AGENTS.md. Refresh this file from there when the platform changes. -->
 
 # Building NordvikManager addons: guide for AI assistants
 
 You are helping someone build an addon for **NordvikManager**, a web app for tabletop RPGs (a GM's server, players in the browser). Addons add **cards** (sheets, notes, tools), **actions** (server-side automation) and **themes**. Follow this file; when it doesn't answer something, read the linked page. **Never guess an API name, step, hook or field. If it isn't here or in the docs, it doesn't exist.**
 
-Full docs: https://nordvikmanager.pl/addon-guide/
+Full docs: https://nordvikmanager.xyz/addon-guide/
 Starter template (copy it): https://github.com/haffff/NordvikManager-Addons/tree/main/template
 
 ## 1. What an addon is
@@ -44,7 +44,7 @@ Kinds of addons: **cards** (templates/views + actions), **actions only** (automa
 
 ## 3. Cards
 
-Docs: https://nordvikmanager.pl/addon-guide/cards/overview, https://nordvikmanager.pl/addon-guide/cards/building-a-card
+Docs: https://nordvikmanager.xyz/addon-guide/cards/overview, https://nordvikmanager.xyz/addon-guide/cards/building-a-card
 
 - A **template** is the blueprint (page + scripts + default `properties`); each **card** made from it copies the properties and keeps its own values. A **view** is a single page (settings, wizard), opened by the **ShowView** step.
 - The page runs in a **sandboxed iframe** with a null origin. It reaches the app only through `window.CardAPI`. It can't load frames (`<iframe>`) and its window has no `RTCPeerConnection`; it may only fetch or load from the hosts in `network` that the GM allows (blocked attempts are shown to the GM).
@@ -66,7 +66,7 @@ Docs: https://nordvikmanager.pl/addon-guide/cards/overview, https://nordvikmanag
 
 ## 4. Card API cheat sheet
 
-Docs: https://nordvikmanager.pl/addon-guide/cards/card-api. Every call that returns something returns a **Promise**.
+Docs: https://nordvikmanager.xyz/addon-guide/cards/card-api. Every call that returns something returns a **Promise**.
 
 | Group | Members |
 |---|---|
@@ -91,8 +91,8 @@ Errors: refused calls reject with an `Error` that says why. Calls time out after
 
 ## 5. Actions
 
-Docs: https://nordvikmanager.pl/addon-guide/actions/overview, step reference: https://nordvikmanager.pl/addon-guide/actions/steps
-Every step with every argument: section 5 of https://nordvikmanager.pl/ai/ACTIONS.md (the guide for writing single actions).
+Docs: https://nordvikmanager.xyz/addon-guide/actions/overview, step reference: https://nordvikmanager.xyz/addon-guide/actions/steps
+Every step with every argument: section 5 of https://nordvikmanager.xyz/ai/ACTIONS.md (the guide for writing single actions).
 
 Actions run on the GM's server, so they're the place for anything authoritative: rolls, changing other entities, creating cards, calling web APIs.
 
@@ -110,7 +110,7 @@ Actions run on the GM's server, so they're the place for anything authoritative:
 ```
 
 - Who can run it: GMs can run any action. A player can start one (from a card, a menu item, a map tool) only with `"genericPermission": 2` (Execute); without it they're refused. Give it only to actions players need, and check in the action what they may touch (**RequirePermission** on `%cardId%`). Hooks and **ExecuteAction** steps aren't checked, so a public action can call a GM-only one. `gmPermission` does nothing on actions.
-- Steps: `{ "Type": "<step>", "Data": { ... } }`, exact casing. Existing step types: AddMapTool, AddMenuItem, AddPropertyListItem, AddToolbarButton, BattleMapView, Card, Delay, DeleteProperty, DownloadResource, Element, ExecuteAction, Exit, Find, FireClientMediator, Folder, ForEach, GetConnectedPlayers, GetPropertyValue, If, Layout, Log, Map, Material, Playlist, PlaySound, RemovePropertyListItem, RequestPoint, RequestTargets, RequestUserInput, RequirePermission, RollDice, RunClientCommand, RunScript, SendChat, SendRequest, SetPermission, SetProperties, SetProperty, SetVariable, ShowMarker, ShowView, SpawnToken, StopSound, Template, TurnOrder, UpdatePropertyListItem. Element, Card, TurnOrder, Playlist, Material, Map, BattleMapView, Folder, Template and Layout take an `Operation` (e.g. `{ "Type": "Element", "Data": { "Operation": "Move", ... } }`). Look up each step's `Data` fields in the step reference; don't invent them. GetData, GetDetail, SetDetail, Calculate, FilterCollection, QueryData, QueryProperties and SendCommand no longer exist. Older step types still run as the step they were folded into (ChangeMap as Map `Show`, AddElement as Element `Add`, CreateCard as Card `Create`, NextTurn as TurnOrder `Next`, PlayPlaylist as Playlist `Play`, SetResource as Material `Save`, ...: the table at https://nordvikmanager.pl/addon-guide/actions/steps#replaced-steps); write the new form instead.
+- Steps: `{ "Type": "<step>", "Data": { ... } }`, exact casing. Existing step types: AddMapTool, AddMenuItem, AddPropertyListItem, AddToolbarButton, BattleMapView, Card, Delay, DeleteProperty, DownloadResource, Element, ExecuteAction, Exit, Find, FireClientMediator, Folder, ForEach, GetConnectedPlayers, GetPropertyValue, If, Layout, Log, Map, Material, Playlist, PlaySound, RemovePropertyListItem, RequestPoint, RequestTargets, RequestUserInput, RequirePermission, RollDice, RunClientCommand, RunScript, SendChat, SendRequest, SetPermission, SetProperties, SetProperty, SetVariable, ShowMarker, ShowView, SpawnToken, StopSound, Template, TurnOrder, UpdatePropertyListItem. Element, Card, TurnOrder, Playlist, Material, Map, BattleMapView, Folder, Template and Layout take an `Operation` (e.g. `{ "Type": "Element", "Data": { "Operation": "Move", ... } }`). Look up each step's `Data` fields in the step reference; don't invent them. GetData, GetDetail, SetDetail, Calculate, FilterCollection, QueryData, QueryProperties and SendCommand no longer exist. Older step types still run as the step they were folded into (ChangeMap as Map `Show`, AddElement as Element `Add`, CreateCard as Card `Create`, NextTurn as TurnOrder `Next`, PlayPlaylist as Playlist `Play`, SetResource as Material `Save`, ...: the table at https://nordvikmanager.xyz/addon-guide/actions/steps#replaced-steps); write the new form instead.
 - Blocks: **If** `{ Condition, Then: [steps], Else: [steps] }` and **ForEach** `{ Collection, ItemName, Do: [steps] }` hold their steps inline. Blocks share the action's variables (what they set is there after them); **Exit** in a block stops the action. **ExecuteAction** runs another action on a *copy* of the variables: use it only for actions several others share.
 - Finding things: **Find** `{ What: tokens|elements|cards|maps|battleMaps|players|actions|layouts, Id, Name, Property, MapId, AllMaps, WithCard, Near, Radius, IncludeTemplates, First, Output }`. Tokens are `[{ id, name, x, y (centre, px), w, h, cardId, mapId }]`; cards `[{ id, name, key, isTemplate, isHidden }]`. `Near` is a point (`%position%`, `%point%`) or a token (id, `%target%`, or a list of one), `Radius` in squares. Areas: `Shape` circle (default)|rect|line|cone with `Width`, `Height`, `Angle` (cone, default 53) and `Toward` (line/cone direction, point or token); a token counts when it touches the area. An empty `MapId` means the map the player is looking at.
 - Properties: GetPropertyValue/SetProperty/SetProperties/DeleteProperty and the list-item steps take `Of`: empty (the entity in `ParentId`), `tokenCard` (the card of the token in `ParentId`, where a token's stats live), `map`, `game`.
@@ -126,7 +126,7 @@ Actions run on the GM's server, so they're the place for anything authoritative:
 - In addon files, `isEnabled` is ignored (addon actions are always enabled) and `prefix` is replaced by the key.
 - `hookFilter` says which occurrences of the hook run the action. Chat Command (19) needs it: the commands without `/`, e.g. `"poll, vote"`; only those reach the action and other unknown commands still get "Wrong command". Other hooks take none.
 
-Hooks (`hook` number): 0 none (called by name), 1 Install, 2 Uninstall, 3 Player Join, 4 Player Leave, 5 Player Load, 6 Element Added, 7 Element Updated, 8 Element Moved, 9 Element Removed, 10 Property Added, 11 Property Updated, 12 Property Removed, 13 Map Added, 14 Map Updated, 15 Map Removed, 16 Map Changed, 17 Game Updated, 18 Chat Message, 19 Chat Command (needs `"hookFilter"`: the commands it handles, e.g. `"poll, vote"`), 20 Card Added, 21 Card Updated, 22 Card Deleted, 23 Turn Changed. Docs: https://nordvikmanager.pl/addon-guide/actions/hooks
+Hooks (`hook` number): 0 none (called by name), 1 Install, 2 Uninstall, 3 Player Join, 4 Player Leave, 5 Player Load, 6 Element Added, 7 Element Updated, 8 Element Moved, 9 Element Removed, 10 Property Added, 11 Property Updated, 12 Property Removed, 13 Map Added, 14 Map Updated, 15 Map Removed, 16 Map Changed, 17 Game Updated, 18 Chat Message, 19 Chat Command (needs `"hookFilter"`: the commands it handles, e.g. `"poll, vote"`), 20 Card Added, 21 Card Updated, 22 Card Deleted, 23 Turn Changed. Docs: https://nordvikmanager.xyz/addon-guide/actions/hooks
 
 ## 6. Themes
 
@@ -140,7 +140,7 @@ One stylesheet resource plus an install action (hook 1) that adds its id to the 
 4. `pnpm run pack` → `packed.zip`.
 5. In the game: *Addons → Addons → Install*, pick `packed.zip`. A new build replaces the installed one (before 0.0.5: uninstall first, *Installed* tab).
 6. Check the browser console: a blocked request names the host or the rule (Content-Security-Policy).
-7. Release: raise `version`, merge, run the repository's **Release** workflow. The first release is added to the registry by a pull request to https://github.com/haffff/NordvikManager-Addons (`addons.json`); later releases are picked up automatically. Docs: https://nordvikmanager.pl/addon-guide/cards/packaging
+7. Release: raise `version`, merge, run the repository's **Release** workflow. The first release is added to the registry by a pull request to https://github.com/haffff/NordvikManager-Addons (`addons.json`); later releases are picked up automatically. Docs: https://nordvikmanager.xyz/addon-guide/cards/packaging
 
 ## 8. Don't
 

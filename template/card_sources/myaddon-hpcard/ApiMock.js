@@ -3,7 +3,7 @@
 // comes back through Subscribe, and calls the app refuses reject with its messages.
 // Everything lives in memory and is gone on reload.
 //
-// Keep it in step with the API your card uses: https://nordvikmanager.pl/addon-guide/cards/card-api
+// Keep it in step with the API your card uses: https://nordvikmanager.xyz/addon-guide/cards/card-api
 //
 //   const Api = createApiMock({
 //     properties: { hp: "10" },                 // this card's properties

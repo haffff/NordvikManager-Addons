@@ -1,7 +1,7 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "NordvikManager card template or view",
-    "description": "A file in an addon's Templates/ or Views/ folder. Templates are copied into cards; views open as panels. See https://nordvikmanager.pl/addon-guide/cards/overview",
+    "description": "A file in an addon's Templates/ or Views/ folder. Templates are copied into cards; views open as panels. See https://nordvikmanager.xyz/addon-guide/cards/overview",
     "type": "object",
     "definitions": {
         "permission": {

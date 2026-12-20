@@ -4,7 +4,7 @@
 
 ## Starting a new addon
 
-Copy [`template/`](template/): one card (Vite + React) with a Card API mock, one action, the pack script, the release workflow and an `AGENTS.md` for AI coding assistants. Its README walks through the rest. Docs: https://nordvikmanager.pl/addon-guide/
+Copy [`template/`](template/): one card (Vite + React) with a Card API mock, one action, the pack script, the release workflow and an `AGENTS.md` for AI coding assistants. Its README walks through the rest. Docs: https://nordvikmanager.xyz/addon-guide/
 
 ## Schemas
 
@@ -37,7 +37,7 @@ The steps live in [`.github/workflows/release-addon.yml`](.github/workflows/rele
 
 ## The readme of an entry
 
-An entry may have a `readme`: the raw URL of a markdown file, shown in the game's Addons panel (Browse, Installed) and on [nordvikmanager.pl/addons](https://nordvikmanager.pl/addons). Pin it to the release's tag, so it describes the version people install:
+An entry may have a `readme`: the raw URL of a markdown file, shown in the game's Addons panel (Browse, Installed) and on [nordvikmanager.xyz/addons](https://nordvikmanager.xyz/addons). Pin it to the release's tag, so it describes the version people install:
 
 ```
 "readme": "https://raw.githubusercontent.com/haffff/NordvikManager-Extras/poll-0.1.0/poll/README.md"

@@ -2,7 +2,7 @@
 
 A starting point for a NordvikManager addon: one card (an HP tracker built with Vite + React), one action, a pack script, a release workflow and a Card API mock for developing outside the app.
 
-Docs: https://nordvikmanager.pl/addon-guide/
+Docs: https://nordvikmanager.xyz/addon-guide/
 
 ## Start
 
@@ -37,7 +37,7 @@ card_sources/myaddon-hpcard/ the card's source (Vite + React)
   vite.config.js             builds one IIFE file: the app loads card scripts as classic <script> tags
 scripts/pack.mjs             pnpm run pack
 .github/workflows/release.yml
-AGENTS.md, CLAUDE.md         guide for AI coding assistants (https://nordvikmanager.pl/ai/AGENTS.md)
+AGENTS.md, CLAUDE.md         guide for AI coding assistants (https://nordvikmanager.xyz/ai/AGENTS.md)
 ```
 
 Every JSON file starts with a `$schema` line, so editors check it against the schemas in https://github.com/haffff/NordvikManager-Addons/tree/main/schemas.
