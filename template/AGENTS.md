@@ -17,6 +17,7 @@ addon_files/
   Templates/     one JSON per card template    schema: card.json
   Views/         one JSON per view             schema: card.json
   Actions/       one JSON per action           schema: action.json
+  ActionTemplates/  one JSON per action template (optional)   schema: action-template.json
   Resources/     pages, built JS/CSS, token files, data; installed as "<key>_<file name>"
 ```
 
@@ -35,6 +36,7 @@ Kinds of addons: **cards** (templates/views + actions), **actions only** (automa
   - `info.json`: `https://raw.githubusercontent.com/haffff/NordvikManager-Addons/refs/heads/main/schemas/addon.json`
   - Templates and views: `.../schemas/card.json`
   - Actions: `.../schemas/action.json`
+  - Action templates: `.../schemas/action-template.json`
   - Token files: `.../schemas/token.json`
   The schemas reject unknown fields. Fix the field; don't remove `$schema`.
 - **`minAppVersion`** in `info.json` (optional): the lowest NordvikManager version the addon works on, e.g. `"0.0.5"`. Set it when the addon uses something new in that version; an older server refuses to install it (servers before 0.0.5 ignore it).
@@ -122,6 +124,8 @@ Actions run on the GM's server, so they're the place for anything authoritative:
 - For calculations, use one **RunScript** step (JavaScript, `vars` in, return an object out; 5 s, 200 `game` calls, 16 MB, no network or files, no `eval`), not long chains of steps. Scripts can act through `game`: `find(what, options)`, `getProperty(id, name, fallback)`, `setProperty(id, name, value)`, `roll(formula)`, `chat(text, { title, to })`, `log`, `moveElement`, `updateElement`, `deleteElement`, `spawnToken`, `showMarker`, `addElement`, `createCard`, `step(type, data)`; they run as the system and can't ask players. `Include` puts shared JS resources (keys) before the script.
 - Secrets (API tokens): a settings view fires a GM-only action that stores the value with **SetProperty** `Protected: true`. Nothing can read it back; only **SendRequest** / **DownloadResource** use it (`BearerTokenPropertyName`). Private hosts (localhost, the LAN) work only after the server's admin allows them in Application Settings → Server.
 - Sharing with players: **SetPermission** gives Read (or Control on a token) on a card, token or map, or takes it back. It never gives Edit. Only GMs can change a card's code (`mainResource`, `additionalResources`).
+- **Settings** (`"settings"`, a list next to `content`): values the GM changes in the editor without touching the steps, each a variable with its `key`: `{ "key": "damage", "label": "Damage", "type": "dice", "default": "8d6" }`, used as `%damage%`. Types: text, longText, number (`min`, `max`), dice, yesNo (holds `true`/`false`), choice (`options`), color, sound, material, playlist, map, layout (these five hold an id). They win over what a caller passes. An update of the addon puts an addon action's settings back to the file's.
+- **Action templates** (`ActionTemplates/*.json`): actions a GM makes their **own copy** of in the template browser, which updates don't touch. Prefer one over an action when GMs will want several, or their own values. Same steps and settings plus `key`, `category` (combat|dice|maps|characters|sound|session|other), `start` (mapMenu|tokenMenu|cardMenu|toolbar|chatCommand|event|manual), `command`, `hook`, `forPlayers`. The app makes the menu item or button: don't add AddMenuItem for it. They may call the addon's actions by full name (`myaddon/roll_check`). Docs: https://nordvikmanager.xyz/addon-guide/actions/templates
 - Errors stop the action and go to the game's event log with the step. Use **Log** to inspect values.
 - In addon files, `isEnabled` is ignored (addon actions are always enabled) and `prefix` is replaced by the key.
 - `hookFilter` says which occurrences of the hook run the action. Chat Command (19) needs it: the commands without `/`, e.g. `"poll, vote"`; only those reach the action and other unknown commands still get "Wrong command". Other hooks take none.

@@ -13,6 +13,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(root, ...par
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateCard = ajv.compile(readJson("schemas", "card.json"));
 const validateAction = ajv.compile(readJson("schemas", "action.json"));
+const validateActionTemplate = ajv.compile(readJson("schemas", "action-template.json"));
 const validateInfo = ajv.compile(readJson("schemas", "addon.json"));
 
 const errors = (validate, data) => (validate(data) ? [] : validate.errors.map((e) => `${e.instancePath} ${e.message}`));
@@ -158,6 +159,54 @@ test("action schema: other hooks take no hookFilter yet", () => {
   assert.notDeepEqual(errors(validateAction, action({ hookFilter: "poll" })), []);
 });
 
+const actionTemplate = (over = {}) => ({
+  key: "smite",
+  name: "Smite",
+  category: "combat",
+  settings: [
+    { key: "damage", label: "Damage", type: "dice", default: "2d8" },
+    { key: "kind", type: "choice", options: ["radiant", "fire"], default: "radiant" },
+    { key: "times", type: "number", min: 1, max: 5, default: 1 },
+  ],
+  start: ["tokenMenu", "chatCommand"],
+  command: "smite",
+  content: [{ Type: "RollDice", Data: { DiceString: "%damage%", PrintToChat: true } }],
+  ...over,
+});
+
+test("action template schema accepts a full and a minimal template", () => {
+  assert.deepEqual(errors(validateActionTemplate, actionTemplate()), []);
+  assert.deepEqual(errors(validateActionTemplate, { key: "a", name: "A", content: [{ Type: "Log", Data: {} }] }), []);
+  assert.deepEqual(errors(validateActionTemplate, actionTemplate({ start: ["event"], hook: 5 })), []);
+});
+
+// What the server refuses too (ActionTemplateFile and ActionSettings in the backend).
+test("action template schema catches what an install would refuse", () => {
+  for (const over of [
+    { key: "Smite!" },
+    { name: "combat/smite" },
+    { category: "magic" },
+    { start: ["telepathy"] },
+    { command: undefined }, // chatCommand without one
+    { start: ["event"] }, // without its hook
+    { start: ["event"], hook: 19 },
+    { content: [] },
+    { settings: [{ key: "2nd" }] },
+    { settings: [{ key: "a", type: "date" }] },
+    { settings: [{ key: "a", type: "choice" }] },
+    { hookFilter: "x" },
+  ]) {
+    const template = JSON.parse(JSON.stringify(actionTemplate(over)));
+    assert.notDeepEqual(errors(validateActionTemplate, template), [], JSON.stringify(over));
+  }
+});
+
+test("an action's settings are written as a template's", () => {
+  assert.deepEqual(errors(validateAction, action({ settings: actionTemplate().settings })), []);
+  assert.notDeepEqual(errors(validateAction, action({ settings: [{ key: "a", type: "date" }] })), []);
+  assert.deepEqual(readJson("schemas", "action.json").definitions.setting, readJson("schemas", "action-template.json").definitions.setting);
+});
+
 const templateDir = path.join(root, "template", "addon_files");
 const jsonFiles = (dir) =>
   fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => path.join(dir, f)) : [];
@@ -171,13 +220,14 @@ test("the starter template's files validate", () => {
     ["Templates", validateCard],
     ["Views", validateCard],
     ["Actions", validateAction],
+    ["ActionTemplates", validateActionTemplate],
   ];
   let count = 0;
   for (const [folder, validate] of checks) {
     for (const file of jsonFiles(path.join(templateDir, folder))) {
       const data = JSON.parse(fs.readFileSync(file, "utf8"));
       assert.deepEqual(errors(validate, data), [], path.relative(root, file));
-      assert.match(data.$schema ?? "", /schemas\/(card|action)\.json$/, `${path.relative(root, file)} has $schema`);
+      assert.match(data.$schema ?? "", /schemas\/(card|action|action-template)\.json$/, `${path.relative(root, file)} has $schema`);
       count++;
     }
   }
