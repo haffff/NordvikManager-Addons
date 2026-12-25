@@ -15,6 +15,7 @@ Addon files point at these with a `$schema` line, so editors check them:
 | `schemas/addon.json` | an addon's `info.json` |
 | `schemas/card.json` | files in `Templates/` and `Views/` |
 | `schemas/action.json` | files in `Actions/` |
+| `schemas/action-template.json` | files in `ActionTemplates/` (an addon that brings some can add the category `action-templates`: the app's *Get more templates* opens it) |
 | `schemas/token.json` | token files in `Resources/` |
 | `schemas/repositorySchema.json` | this registry's `addons.json`: each entry is an `addon.json` plus the fields the registry needs (`releaseUrl`, `dependencies`, …) |
 

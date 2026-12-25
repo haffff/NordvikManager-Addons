@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { checkNetwork } from "./check-network.mjs";
 
 // An addon folder (what the zip holds: info.json, Actions/, Resources/, ...).
-function addon({ network, actions = {}, resources = {} } = {}) {
+function addon({ network, actions = {}, templates = {}, resources = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "nm-net-"));
   const info = { key: "myaddon", name: "My Addon", version: "0.0.1" };
   if (network !== undefined) info.network = network;
@@ -15,6 +15,9 @@ function addon({ network, actions = {}, resources = {} } = {}) {
   mkdirSync(join(dir, "Resources"));
   for (const [name, content] of Object.entries(actions))
     writeFileSync(join(dir, "Actions", name), JSON.stringify({ name, hook: 0, content }));
+  mkdirSync(join(dir, "ActionTemplates"));
+  for (const [key, content] of Object.entries(templates))
+    writeFileSync(join(dir, "ActionTemplates", `${key}.json`), JSON.stringify({ key, name: key, content }));
   for (const [name, text] of Object.entries(resources)) writeFileSync(join(dir, "Resources", name), text);
   return dir;
 }
@@ -40,6 +43,13 @@ test("steps nested in other steps and content given as a JSON string are checked
   const actions = { "n.json": JSON.stringify(nested) };
 
   assert.match(checkNetwork(addon({ network: {}, actions })).errors.join("\n"), /deep\.example\.com/);
+});
+
+test("action templates are checked as actions are", () => {
+  const templates = { sync: [request("https://other.example.com/x")] };
+
+  assert.match(checkNetwork(addon({ network: {}, templates })).errors.join("\n"), /ActionTemplates\/sync\.json.*other\.example\.com/);
+  assert.deepEqual(checkNetwork(addon({ network: { hosts: ["https://other.example.com"] }, templates })).errors, []);
 });
 
 test("an address made from values needs userHosts", () => {

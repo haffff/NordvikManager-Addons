@@ -50,9 +50,9 @@ export function readAddonInfo(buffer) {
   return raw ? JSON.parse(raw.toString("utf8").replace(/^﻿/, "")) : null;
 }
 
-/** The addon's action files (Actions/*.json), parsed, as { file, action }; one that isn't JSON is skipped. */
+/** The addon's action and action template files (Actions/*.json, ActionTemplates/*.json), parsed, as { file, action }; one that isn't JSON is skipped. */
 export function readAddonActions(buffer) {
-  return readZipEntries(buffer, (name) => /^Actions\/[^/]+\.json$/i.test(name)).flatMap(({ name, data }) => {
+  return readZipEntries(buffer, (name) => /^(Actions|ActionTemplates)\/[^/]+\.json$/i.test(name)).flatMap(({ name, data }) => {
     try { return [{ file: name, action: JSON.parse(data.toString("utf8").replace(/^\uFEFF/, "")) }]; } catch { return []; }
   });
 }
