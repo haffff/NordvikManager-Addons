@@ -22,6 +22,11 @@
             "key": "tools",
             "name": "Tools",
             "description": "Table tools: notes and lore from other apps, polls and other helpers"
+        },
+        {
+            "key": "action-templates",
+            "name": "Action templates",
+            "description": "Actions a GM can make their own from the template browser"
         }
     ],
     "repository": [

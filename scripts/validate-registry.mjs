@@ -129,6 +129,17 @@ export const REPLACED_STEPS = {
   UpdateResource: 'Material with Operation "Update"',
   ReadResource: 'Material with Operation "Read"',
   DeleteResource: 'Material with Operation "Delete"',
+  SetProperty: 'Property with Operation "Set"',
+  SetProperties: 'Property with Operation "SetMany"',
+  GetPropertyValue: 'Property with Operation "Get"',
+  DeleteProperty: 'Property with Operation "Delete"',
+  AddPropertyListItem: 'PropertyList with Operation "Add"',
+  UpdatePropertyListItem: 'PropertyList with Operation "Update"',
+  RemovePropertyListItem: 'PropertyList with Operation "Remove"',
+  PlaySound: 'Sound with Operation "Play"',
+  StopSound: 'Sound with Operation "Stop"',
+  RunClientCommand: 'ClientCommand with Operation "Run"',
+  FireClientMediator: 'ClientCommand with Operation "Event" (its Payload is Data)',
 };
 
 const isStepList = (v) => Array.isArray(v) && v.every((s) => s && typeof s === "object" && typeof s.Type === "string");

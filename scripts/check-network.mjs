@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks an addon folder (what its zip holds: info.json, Actions/, Resources/, ...) against
+// Checks an addon folder (what its zip holds: info.json, Actions/, ActionTemplates/, Resources/, ...) against
 // the "network" it declares in info.json: where its code connects outside NordvikManager.
 // Run by the shared release workflow on the packed zip; no dependencies, node builtins only.
 //
@@ -79,7 +79,7 @@ export function checkNetwork(dir) {
     const name = relative(dir, path).replaceAll("\\", "/");
     const ext = extname(path).toLowerCase();
 
-    if (ext === ".json" && name.toLowerCase().startsWith("actions/")) {
+    if (ext === ".json" && /^(actions|actiontemplates)\//i.test(name)) {
       let action;
       try {
         action = JSON.parse(readFileSync(path, "utf8"));

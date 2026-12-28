@@ -4,6 +4,96 @@
     "description": "A file in an addon's Actions/ folder: a list of steps the GM's server runs. See https://nordvikmanager.xyz/addon-guide/actions/overview",
     "type": "object",
     "definitions": {
+        "setting": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "description": "The variable the steps read it from: \"damage\" is %damage%. Not a name every action already gets, such as playerId, position, elementId or cardId.",
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+                },
+                "label": {
+                    "description": "What the form calls it; the key when left out.",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "The form field. sound, material, playlist, map and layout pick one of the game's and hold its id; yesNo holds true or false. text when left out.",
+                    "enum": [
+                        "text",
+                        "longText",
+                        "number",
+                        "dice",
+                        "yesNo",
+                        "choice",
+                        "color",
+                        "sound",
+                        "material",
+                        "playlist",
+                        "map",
+                        "layout"
+                    ]
+                },
+                "help": {
+                    "description": "A line of help under the field.",
+                    "type": "string"
+                },
+                "options": {
+                    "description": "choice: what can be picked.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "required": {
+                    "description": "The form asks for it: the action does nothing without.",
+                    "type": "boolean"
+                },
+                "min": {
+                    "description": "number: the least it can be.",
+                    "type": "number"
+                },
+                "max": {
+                    "description": "number: the most it can be.",
+                    "type": "number"
+                },
+                "default": {
+                    "description": "The value until the GM sets one.",
+                    "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                    ]
+                },
+                "value": {
+                    "description": "What the GM set (in an exported action). Leave it out of an addon's files.",
+                    "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                    ]
+                }
+            },
+            "required": [
+                "key"
+            ],
+            "additionalProperties": false,
+            "if": {
+                "properties": {
+                    "type": {
+                        "const": "choice"
+                    }
+                },
+                "required": [
+                    "type"
+                ]
+            },
+            "then": {
+                "required": [
+                    "options"
+                ]
+            }
+        },
         "permission": {
             "description": "Permission flags, added together: None=0, Read=1, Execute=2, Control=4, Edit=8, Remove=16, All=31.",
             "type": "integer",
@@ -85,6 +175,15 @@
             "description": "Deprecated: ignored on actions. GMs can always run them.",
             "deprecated": true,
             "$ref": "#/definitions/permission"
+        },
+        "settings": {
+            "title": "Settings",
+            "description": "Values the GM fills in without touching the steps, each a variable with the setting's key.",
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+                "$ref": "#/definitions/setting"
+            }
         },
         "content": {
             "title": "Steps",

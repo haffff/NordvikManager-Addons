@@ -1,0 +1,273 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "NordvikManager action template",
+    "description": "A file in an addon's ActionTemplates/ folder, or one a GM imports: an action GMs make their own copy of in the template browser. See https://nordvikmanager.xyz/addon-guide/actions/templates",
+    "type": "object",
+    "definitions": {
+        "step": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Optional step id, shown in errors and the debugger.",
+                    "type": "string"
+                },
+                "Type": {
+                    "description": "The step's name, e.g. RollDice, SetProperty, RunScript. Every step is listed at https://nordvikmanager.xyz/addon-guide/actions/steps",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "Data": {
+                    "description": "The step's arguments. Values may contain tokens such as %cardId% or %roll.result%.",
+                    "type": "object"
+                }
+            },
+            "required": [
+                "Type",
+                "Data"
+            ],
+            "additionalProperties": false
+        },
+        "setting": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "description": "The variable the steps read it from: \"damage\" is %damage%. Not a name every action already gets, such as playerId, position, elementId or cardId.",
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+                },
+                "label": {
+                    "description": "What the form calls it; the key when left out.",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "The form field. sound, material, playlist, map and layout pick one of the game's and hold its id; yesNo holds true or false. text when left out.",
+                    "enum": [
+                        "text",
+                        "longText",
+                        "number",
+                        "dice",
+                        "yesNo",
+                        "choice",
+                        "color",
+                        "sound",
+                        "material",
+                        "playlist",
+                        "map",
+                        "layout"
+                    ]
+                },
+                "help": {
+                    "description": "A line of help under the field.",
+                    "type": "string"
+                },
+                "options": {
+                    "description": "choice: what can be picked.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "required": {
+                    "description": "The form asks for it: the action does nothing without.",
+                    "type": "boolean"
+                },
+                "min": {
+                    "description": "number: the least it can be.",
+                    "type": "number"
+                },
+                "max": {
+                    "description": "number: the most it can be.",
+                    "type": "number"
+                },
+                "default": {
+                    "description": "The value until the GM sets one.",
+                    "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                    ]
+                },
+                "value": {
+                    "description": "What the GM set (in an exported action). Leave it out of an addon's files.",
+                    "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                    ]
+                }
+            },
+            "required": [
+                "key"
+            ],
+            "additionalProperties": false,
+            "if": {
+                "properties": {
+                    "type": {
+                        "const": "choice"
+                    }
+                },
+                "required": [
+                    "type"
+                ]
+            },
+            "then": {
+                "required": [
+                    "options"
+                ]
+            }
+        }
+    },
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "key": {
+            "title": "Key",
+            "description": "Unique in the addon. Never change it after a release.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "name": {
+            "title": "Name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^/]*[^/\\s][^/]*$"
+        },
+        "category": {
+            "title": "Category",
+            "description": "Where the browser lists it; other when left out.",
+            "enum": [
+                "combat",
+                "dice",
+                "maps",
+                "characters",
+                "sound",
+                "session",
+                "other"
+            ]
+        },
+        "description": {
+            "title": "Description",
+            "description": "What it does, for a GM choosing one.",
+            "type": "string"
+        },
+        "settings": {
+            "title": "Settings",
+            "description": "Values the GM fills in without touching the steps, each a variable with the setting's key.",
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+                "$ref": "#/definitions/setting"
+            }
+        },
+        "start": {
+            "title": "How it can start",
+            "description": "Ways the GM can pick from, the first preselected; manual (only by name) when left out. chatCommand needs \"command\", event needs \"hook\".",
+            "type": "array",
+            "items": {
+                "enum": [
+                    "mapMenu",
+                    "tokenMenu",
+                    "cardMenu",
+                    "toolbar",
+                    "chatCommand",
+                    "event",
+                    "manual"
+                ]
+            }
+        },
+        "command": {
+            "title": "Chat command",
+            "description": "chatCommand: the suggested command(s), without '/', e.g. \"fireball\" or \"poll, vote\". The GM can change it.",
+            "type": "string",
+            "pattern": "^\\s*/?[A-Za-z0-9_-]{1,32}(\\s*[,\\s]\\s*/?[A-Za-z0-9_-]{1,32})*\\s*,?\\s*$"
+        },
+        "hook": {
+            "title": "Hook",
+            "description": "event: the hook that runs it, by number. Not 0, 1 Install, 2 Uninstall or 19 Chat Command. See https://nordvikmanager.xyz/addon-guide/actions/hooks",
+            "enum": [
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                20,
+                21,
+                22,
+                23
+            ]
+        },
+        "forPlayers": {
+            "title": "For players",
+            "description": "Suggest that players may use it too. The GM decides; only GMs when left out.",
+            "type": "boolean"
+        },
+        "content": {
+            "title": "Steps",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/definitions/step"
+            }
+        }
+    },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "start": {
+                        "contains": {
+                            "const": "chatCommand"
+                        }
+                    }
+                },
+                "required": [
+                    "start"
+                ]
+            },
+            "then": {
+                "required": [
+                    "command"
+                ]
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "start": {
+                        "contains": {
+                            "const": "event"
+                        }
+                    }
+                },
+                "required": [
+                    "start"
+                ]
+            },
+            "then": {
+                "required": [
+                    "hook"
+                ]
+            }
+        }
+    ],
+    "required": [
+        "key",
+        "name",
+        "content"
+    ],
+    "additionalProperties": false
+}
